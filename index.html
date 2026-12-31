@@ -20,17 +20,109 @@
   @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
   h1 { text-align:center; color:#4a4a8a; margin-bottom:10px; font-size:24px; }
   .subtitle { text-align:center; color:#888; font-size:14px; margin-bottom:25px; }
-  .lesson-tabs { display:flex; gap:10px; margin-bottom:20px; justify-content:center; flex-wrap:wrap; }
-  .tab {
-    padding:10px 20px; background:#f5f5ff; border:2px solid #d8d8f0;
-    border-radius:10px; cursor:pointer; font-family:inherit; font-size:14px;
-    font-weight:bold; color:#666; transition:all 0.2s;
+
+  /* ===== منوی همبرگری انتخاب درس ===== */
+  .lesson-selector {
+    position: relative;
+    margin-bottom: 20px;
   }
-  .tab:hover { background:#e8e8ff; border-color:#667eea; }
-  .tab.active {
-    background:linear-gradient(135deg,#667eea,#764ba2);
-    border-color:transparent; color:#fff;
+  .lesson-menu-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #f5f5ff;
+    border: 2px solid #d8d8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    color: #4a4a8a;
+    transition: all 0.2s;
+    text-align: right;
   }
+  .lesson-menu-btn:hover {
+    background: #e8e8ff;
+    border-color: #667eea;
+  }
+  .lesson-menu-btn .left-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lesson-menu-btn .hamburger-icon {
+    font-size: 20px;
+    color: #667eea;
+    line-height: 1;
+  }
+  .lesson-menu-btn .dropdown-arrow {
+    font-size: 11px;
+    color: #888;
+    transition: transform 0.25s ease;
+  }
+  .lesson-menu-btn.open .dropdown-arrow {
+    transform: rotate(180deg);
+  }
+
+  .lesson-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    background: #fff;
+    border: 2px solid #d8d8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    overflow: hidden;
+    z-index: 100;
+    padding: 6px 0;
+  }
+  .lesson-menu.open {
+    display: block;
+    animation: menuFadeIn 0.2s ease;
+  }
+  @keyframes menuFadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .lesson-menu-item {
+    width: 100%;
+    padding: 12px 18px;
+    background: transparent;
+    border: none;
+    text-align: right;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lesson-menu-item:hover {
+    background: #f5f5ff;
+  }
+  .lesson-menu-item.active {
+    background: #e8e8ff;
+    color: #4a4a8a;
+    font-weight: bold;
+  }
+  .lesson-menu-item .checkmark {
+    display: inline-block;
+    width: 18px;
+    text-align: center;
+    color: #28a745;
+    font-weight: bold;
+    opacity: 0;
+  }
+  .lesson-menu-item.active .checkmark {
+    opacity: 1;
+  }
+
   .sections { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
   .section-btn {
     display:flex; align-items:center; gap:12px; padding:20px;
@@ -51,6 +143,7 @@
   .section-info { display:flex; flex-direction:column; gap:4px; }
   .section-info b { font-size:16px; }
   .section-info small { font-size:12px; opacity:0.75; }
+
   .quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
   .quiz-header h1 { font-size:18px; margin:0; text-align:right; }
   .back-btn {
@@ -148,10 +241,29 @@
   <h1>📚 آزمون فلسفه دوازدهم</h1>
   <p class="subtitle">درس اول: هستی و چیستی | درس دوم: جهان ممکنات</p>
 
-  <div class="lesson-tabs">
-    <button class="tab active" onclick="selectLesson('all', this)">همه دروس</button>
-    <button class="tab" onclick="selectLesson('1', this)">درس اول</button>
-    <button class="tab" onclick="selectLesson('2', this)">درس دوم</button>
+  <!-- ===== منوی همبرگری انتخاب درس ===== -->
+  <div class="lesson-selector">
+    <button class="lesson-menu-btn" id="lessonMenuBtn" onclick="toggleLessonMenu()">
+      <span class="left-side">
+        <span class="hamburger-icon">☰</span>
+        <span id="currentLessonLabel">همه دروس</span>
+      </span>
+      <span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="lesson-menu" id="lessonMenu">
+      <button class="lesson-menu-item active" data-lesson="all" onclick="selectLesson('all')">
+        <span class="checkmark">✓</span>
+        <span>همه دروس</span>
+      </button>
+      <button class="lesson-menu-item" data-lesson="1" onclick="selectLesson('1')">
+        <span class="checkmark">✓</span>
+        <span>درس اول</span>
+      </button>
+      <button class="lesson-menu-item" data-lesson="2" onclick="selectLesson('2')">
+        <span class="checkmark">✓</span>
+        <span>درس دوم</span>
+      </button>
+    </div>
   </div>
 
   <div class="sections">
