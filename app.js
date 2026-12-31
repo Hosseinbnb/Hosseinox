@@ -452,9 +452,8 @@ function downloadReport() {
   report += `         پایان کارنامه — ${persianDate} - ${persianTime}\n`;
   report += eqLine + '\n';
 
-  // ===== FIX: دانلود مطمئن =====
-
-  // 1) نام فایل ASCII (بدون فارسی) برای سازگاری با همه مرورگرها
+  // ===== دانلود مطمئن =====
+  // 1) نام فایل ASCII (بدون فارسی) برای سازگاری با همه مرورگرها و سیستمعامل‌ها
   const dateStr = now.getFullYear() + '-' +
                   String(now.getMonth() + 1).padStart(2, '0') + '-' +
                   String(now.getDate()).padStart(2, '0');
@@ -483,8 +482,6 @@ function downloadReport() {
     if (a.parentNode) a.parentNode.removeChild(a);
     URL.revokeObjectURL(url);
   }, 2000);
-
-  // ===== END FIX =====
 }
 
 // ============================================================
