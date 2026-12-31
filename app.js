@@ -29,10 +29,12 @@ let answered = false;
 let userAnswers = [];
 let currentSection = 'all';
 let quizStartTime = null;
+let currentResultSaved = false;
 
 const startBox     = document.getElementById('startBox');
 const quizBox      = document.getElementById('quizBox');
 const resultBox    = document.getElementById('resultBox');
+const historyBox   = document.getElementById('historyBox');
 const sectionTitle = document.getElementById('sectionTitle');
 const progressEl   = document.getElementById('progress');
 const currentEl    = document.getElementById('current');
@@ -58,8 +60,11 @@ const LESSON_LABELS = {
   '2': 'درس دوم'
 };
 
+const HISTORY_KEY = 'falsafe_results';
+const HISTORY_MAX = 50;
+
 // ============================================================
-// منوی همبرگری انتخاب درس
+// منوی همبرگری
 // ============================================================
 function toggleLessonMenu() {
   const menu = document.getElementById('lessonMenu');
@@ -75,23 +80,18 @@ function closeLessonMenu() {
 
 function selectLesson(lesson) {
   currentLessonFilter = lesson;
-
   document.querySelectorAll('.lesson-menu-item').forEach(item => {
     item.classList.toggle('active', item.dataset.lesson === lesson);
   });
-
   document.getElementById('currentLessonLabel').textContent =
     LESSON_LABELS[lesson] || 'همه دروس';
-
   closeLessonMenu();
   updateCounts();
 }
 
 document.addEventListener('click', (e) => {
   const selector = document.querySelector('.lesson-selector');
-  if (selector && !selector.contains(e.target)) {
-    closeLessonMenu();
-  }
+  if (selector && !selector.contains(e.target)) closeLessonMenu();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -138,11 +138,13 @@ function startQuiz(type) {
   answered = false;
   userAnswers = [];
   quizStartTime = new Date();
+  currentResultSaved = false;
 
   startBox.style.display = 'none';
   quizBox.style.display = 'block';
   resultBox.classList.remove('show');
   resultBox.style.display = 'none';
+  historyBox.style.display = 'none';
 
   sectionTitle.textContent = SECTION_NAMES[type];
   totalEl.textContent = toPersianNum(currentQuestions.length);
@@ -154,8 +156,10 @@ function startQuiz(type) {
 function backToMenu() {
   quizBox.style.display = 'none';
   resultBox.style.display = 'none';
+  historyBox.style.display = 'none';
   startBox.style.display = 'block';
   updateCounts();
+  updateHistoryCount();
 }
 
 function restartQuiz() {
@@ -190,7 +194,6 @@ function renderFill(q) {
     html = html.replace(`{${i}}`,
       `<input type="text" class="blank-input" data-blank="${i}" placeholder="خالی ${toPersianNum(i + 1)}" autocomplete="off">`);
   });
-
   questionArea.innerHTML = `<div class="question fill-question">${html}</div>`;
 
   const inputs = questionArea.querySelectorAll('.blank-input');
@@ -218,7 +221,6 @@ function checkFill() {
 
   let allFilled = true;
   inputs.forEach(inp => { if (!inp.value.trim()) allFilled = false; });
-
   if (!allFilled) {
     feedbackEl.className = 'feedback show wrong';
     feedbackEl.innerHTML = '⚠️ لطفاً همه جاهای خالی را پر کنید.';
@@ -227,7 +229,6 @@ function checkFill() {
 
   answered = true;
   let allCorrect = true;
-
   inputs.forEach((inp, i) => {
     const val = normalize(inp.value);
     const correct = q.blanks[i].answers.some(a => normalize(a) === val);
@@ -240,8 +241,7 @@ function checkFill() {
     `خالی ${toPersianNum(i + 1)}: <b>${b.answers[0]}</b>`).join(' | ');
 
   if (allCorrect) {
-    score++;
-    scoreEl.textContent = toPersianNum(score);
+    score++; scoreEl.textContent = toPersianNum(score);
     feedbackEl.className = 'feedback show correct';
     feedbackEl.innerHTML = `✅ <b>آفرین!</b> همه پاسخ‌ها درست است.<br><small>${q.hint || ''}</small>`;
   } else {
@@ -258,12 +258,8 @@ function checkFill() {
 }
 
 function renderChoice(q) {
-  questionArea.innerHTML = `
-    <div class="question">${q.question}</div>
-    <div class="options" id="optionsList"></div>
-  `;
+  questionArea.innerHTML = `<div class="question">${q.question}</div><div class="options" id="optionsList"></div>`;
   const optionsList = document.getElementById('optionsList');
-
   q.options.forEach((opt, i) => {
     const btn = document.createElement('button');
     btn.className = 'option';
@@ -271,7 +267,6 @@ function renderChoice(q) {
     btn.onclick = () => selectOption(i);
     optionsList.appendChild(btn);
   });
-
   actionBtn.textContent = currentIndex === currentQuestions.length - 1
     ? 'مشاهده نتیجه 🏁' : 'سؤال بعدی ←';
   actionBtn.disabled = true;
@@ -282,28 +277,22 @@ function renderChoice(q) {
 function selectOption(selectedIdx) {
   if (answered) return;
   answered = true;
-
   const q = currentQuestions[currentIndex];
   const allBtns = questionArea.querySelectorAll('.option');
-
   allBtns.forEach((b, i) => {
     b.disabled = true;
     if (i === q.answer) b.classList.add('correct');
     if (i === selectedIdx && i !== q.answer) b.classList.add('wrong');
   });
-
   const isCorrect = selectedIdx === q.answer;
-
   if (isCorrect) {
-    score++;
-    scoreEl.textContent = toPersianNum(score);
+    score++; scoreEl.textContent = toPersianNum(score);
     feedbackEl.className = 'feedback show correct';
     feedbackEl.innerHTML = `✅ <b>آفرین!</b> پاسخ درست است.<br><small>${q.hint || ''}</small>`;
   } else {
     feedbackEl.className = 'feedback show wrong';
     feedbackEl.innerHTML = `❌ <b>پاسخ نادرست!</b> پاسخ صحیح: <b>${q.options[q.answer]}</b><br><small>${q.hint || ''}</small>`;
   }
-
   userAnswers.push({ question: q, correct: isCorrect, type: q.type });
   actionBtn.disabled = false;
 }
@@ -330,10 +319,8 @@ function showResult() {
   document.getElementById('correctCount').textContent = toPersianNum(score);
   document.getElementById('totalCount').textContent = toPersianNum(total);
 
-  // نمایش مدت زمان
   const elapsedSeconds = quizStartTime
-    ? Math.round((new Date() - quizStartTime) / 1000)
-    : 0;
+    ? Math.round((new Date() - quizStartTime) / 1000) : 0;
   document.getElementById('elapsedTime').textContent = formatDuration(elapsedSeconds);
 
   document.getElementById('scoreCircle').style.setProperty('--deg', (percent * 3.6) + 'deg');
@@ -347,23 +334,19 @@ function showResult() {
 
   const review = document.getElementById('review');
   let html = '<b style="color:#4a4a8a; display:block; margin-bottom:10px;">📋 مرور پاسخ‌ها:</b>';
-
   userAnswers.forEach((ua, i) => {
     const q = ua.question;
     let shortQ = q.question.replace(/\{\d+\}/g, '___');
     if (shortQ.length > 75) shortQ = shortQ.substring(0, 75) + '...';
-
     let detail = '';
     if (!ua.correct) {
       if (ua.type === 'fill') {
-        const corrects = q.blanks.map((b, j) =>
-          `خالی ${toPersianNum(j + 1)}: ${b.answers[0]}`).join(' | ');
+        const corrects = q.blanks.map((b, j) => `خالی ${toPersianNum(j + 1)}: ${b.answers[0]}`).join(' | ');
         detail = `<br><small>✅ پاسخ صحیح: ${corrects}</small>`;
       } else {
         detail = `<br><small>✅ پاسخ صحیح: ${q.options[q.answer]}</small>`;
       }
     }
-
     html += `<div class="review-item ${ua.correct ? 'ok' : 'fail'}">
       <b>${toPersianNum(i + 1)}.</b> ${shortQ}
       ${ua.correct ? ' <span style="color:#28a745">✅</span>' : ' <span style="color:#dc3545">❌</span>'}
@@ -371,6 +354,146 @@ function showResult() {
     </div>`;
   });
   review.innerHTML = html;
+
+  // ذخیره نتیجه در localStorage (فقط یک بار)
+  if (!currentResultSaved) {
+    saveResult();
+    currentResultSaved = true;
+  }
+}
+
+// ============================================================
+// ذخیره و بازیابی نتایج (localStorage)
+// ============================================================
+function saveResult() {
+  try {
+    const results = loadResults();
+    const now = new Date();
+    const total = currentQuestions.length;
+    const percent = Math.round((score / total) * 100);
+    const elapsedSeconds = quizStartTime
+      ? Math.round((now - quizStartTime) / 1000) : 0;
+
+    const result = {
+      id: now.getTime(),
+      name: (nameInput.value || '').trim() || 'دانش‌آموز',
+      date: now.toLocaleDateString('fa-IR'),
+      time: now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+      lesson: currentLessonFilter,
+      lessonLabel: LESSON_LABELS[currentLessonFilter] || 'همه دروس',
+      section: currentSection,
+      sectionLabel: SECTION_NAMES[currentSection] || 'همه سؤالات',
+      score: score,
+      total: total,
+      percent: percent,
+      duration: elapsedSeconds
+    };
+
+    results.unshift(result);
+    if (results.length > HISTORY_MAX) results.length = HISTORY_MAX;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(results));
+  } catch (e) {
+    console.warn('ذخیره نتایج ممکن نشد:', e);
+  }
+}
+
+function loadResults() {
+  try {
+    const data = localStorage.getItem(HISTORY_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function updateHistoryCount() {
+  const count = loadResults().length;
+  const el = document.getElementById('historyCount');
+  if (el) el.textContent = toPersianNum(count) + ' نتیجه';
+}
+
+// ============================================================
+// نمایش تاریخچه
+// ============================================================
+function showHistory() {
+  startBox.style.display = 'none';
+  quizBox.style.display = 'none';
+  resultBox.style.display = 'none';
+  resultBox.classList.remove('show');
+  historyBox.style.display = 'block';
+  renderHistory();
+}
+
+function backFromHistory() {
+  historyBox.style.display = 'none';
+  startBox.style.display = 'block';
+  updateCounts();
+  updateHistoryCount();
+}
+
+function renderHistory() {
+  const results = loadResults();
+  const list = document.getElementById('historyList');
+
+  if (!results.length) {
+    list.innerHTML = '<div class="empty-history">📭 هنوز هیچ نتیجه‌ای ذخیره نشده است.<br><br>' +
+      'پس از اتمام هر آزمون، نتیجه به‌طور خودکار اینجا ذخیره می‌شود.</div>';
+    return;
+  }
+
+  list.innerHTML = results.map(r => {
+    const rating = getRating(r.percent);
+    const percentDisplay = r.percent;
+    return `
+      <div class="history-item">
+        <div class="history-header">
+          <span class="history-date">📅 ${r.date} — ${r.time}</span>
+          <button class="history-delete" onclick="deleteResult(${r.id})" title="حذف">🗑️</button>
+        </div>
+        <div class="history-name">👤 ${escapeHtml(r.name)}</div>
+        <div class="history-meta">📚 ${r.lessonLabel || 'نامشخص'} | ${r.sectionLabel || 'نامشخص'}</div>
+        <div class="history-score">
+          <span class="score-badge">${toPersianNum(percentDisplay)}٪</span>
+          <span>${toPersianNum(r.score)} از ${toPersianNum(r.total)}</span>
+          <span class="rating">${rating}</span>
+        </div>
+        <div class="history-duration">⏱️ ${formatDuration(r.duration)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getRating(percent) {
+  if (percent === 100) return '🏆 عالی';
+  if (percent >= 80)   return '🌟 خیلی خوب';
+  if (percent >= 60)   return '👍 خوب';
+  if (percent >= 40)   return '📚 نیاز به تلاش';
+  return '💪 ضعیف';
+}
+
+function deleteResult(id) {
+  if (!confirm('این نتیجه حذف شود؟')) return;
+  const results = loadResults().filter(r => r.id !== id);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(results));
+  } catch (e) {}
+  renderHistory();
+  updateHistoryCount();
+}
+
+function clearHistory() {
+  if (!confirm('همه نتایج حذف شوند؟ این عمل قابل بازگشت نیست.')) return;
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+  } catch (e) {}
+  renderHistory();
+  updateHistoryCount();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 // ============================================================
@@ -384,14 +507,12 @@ function downloadReport() {
   const total = currentQuestions.length;
   const percent = Math.round((score / total) * 100);
   const elapsedSeconds = quizStartTime
-    ? Math.round((new Date() - quizStartTime) / 1000)
-    : 0;
+    ? Math.round((now - quizStartTime) / 1000) : 0;
 
   const studentName = (nameInput.value || '').trim() || 'دانش‌آموز';
   const lessonName  = LESSON_LABELS[currentLessonFilter];
   const sectionName = SECTION_NAMES[currentSection];
 
-  // ارزیابی کلی
   let rating = '';
   if (percent === 100)      rating = 'عالی — نمره کامل!';
   else if (percent >= 80)   rating = 'خیلی خوب';
@@ -432,18 +553,13 @@ function downloadReport() {
     const q = ua.question;
     const questionText = q.question.replace(/\{\d+\}/g, '___');
     report += `${toPersianNum(i + 1)}. ${questionText}\n`;
-
     if (ua.type === 'fill') {
       const corrects = q.blanks.map(b => b.answers[0]).join(' | ');
       report += `   وضعیت: ${ua.correct ? '✅ صحیح' : '❌ نادرست'}\n`;
-      if (!ua.correct) {
-        report += `   پاسخ صحیح: ${corrects}\n`;
-      }
+      if (!ua.correct) report += `   پاسخ صحیح: ${corrects}\n`;
     } else {
       report += `   وضعیت: ${ua.correct ? '✅ صحیح' : '❌ نادرست'}\n`;
-      if (!ua.correct) {
-        report += `   پاسخ صحیح: ${q.options[q.answer]}\n`;
-      }
+      if (!ua.correct) report += `   پاسخ صحیح: ${q.options[q.answer]}\n`;
     }
     report += '\n';
   });
@@ -452,32 +568,21 @@ function downloadReport() {
   report += `         پایان کارنامه — ${persianDate} - ${persianTime}\n`;
   report += eqLine + '\n';
 
-  // ===== دانلود مطمئن =====
-  // 1) نام فایل ASCII (بدون فارسی) برای سازگاری با همه مرورگرها و سیستمعامل‌ها
+  // دانلود مطمئن
   const dateStr = now.getFullYear() + '-' +
                   String(now.getMonth() + 1).padStart(2, '0') + '-' +
                   String(now.getDate()).padStart(2, '0');
   const filename = `karname-falsafe-${dateStr}.txt`;
 
-  // 2) ساخت Blob با UTF-8 BOM (نمایش صحیح در Notepad ویندوز)
   const blob = new Blob(['\uFEFF' + report], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-
-  // 3) ساخت لینک و کلیک
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.style.display = 'none';
   a.rel = 'noopener';
   document.body.appendChild(a);
-
-  try {
-    a.click();
-  } catch (e) {
-    console.error('Download error:', e);
-  }
-
-  // 4) پاک‌سازی با تأخیر — وگرنه دانلود قبل از شروع لغو می‌شود!
+  try { a.click(); } catch (e) { console.error('Download error:', e); }
   setTimeout(() => {
     if (a.parentNode) a.parentNode.removeChild(a);
     URL.revokeObjectURL(url);
@@ -517,3 +622,4 @@ function formatDuration(seconds) {
 
 // راه‌اندازی اولیه
 updateCounts();
+updateHistoryCount();
