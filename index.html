@@ -21,7 +21,7 @@
   h1 { text-align:center; color:#4a4a8a; margin-bottom:10px; font-size:24px; }
   .subtitle { text-align:center; color:#888; font-size:14px; margin-bottom:25px; }
 
-  /* ===== منوی همبرگری انتخاب درس ===== */
+  /* ===== منوی همبرگری انتخاب درس (اصلاح‌شده) ===== */
   .lesson-selector {
     position: relative;
     margin-bottom: 20px;
@@ -76,7 +76,6 @@
     border: 2px solid #d8d8f0;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    overflow: hidden;
     z-index: 100;
     padding: 6px 0;
   }
@@ -89,19 +88,21 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   .lesson-menu-item {
+    display: block;
     width: 100%;
-    padding: 12px 18px;
+    padding: 12px 42px 12px 18px;
     background: transparent;
     border: none;
     text-align: right;
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
-    transition: background 0.15s;
     color: #333;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    box-sizing: border-box;
+    position: relative;
+    min-height: 44px;
+    line-height: 20px;
+    transition: background 0.15s;
   }
   .lesson-menu-item:hover {
     background: #f5f5ff;
@@ -112,12 +113,15 @@
     font-weight: bold;
   }
   .lesson-menu-item .checkmark {
-    display: inline-block;
-    width: 18px;
-    text-align: center;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
     color: #28a745;
     font-weight: bold;
     opacity: 0;
+    font-size: 16px;
+    line-height: 1;
   }
   .lesson-menu-item.active .checkmark {
     opacity: 1;
@@ -236,12 +240,10 @@
 <body>
 <div class="container">
 
-<!-- ===== منوی شروع ===== -->
 <div id="startBox">
   <h1>📚 آزمون فلسفه دوازدهم</h1>
   <p class="subtitle">درس اول: هستی و چیستی | درس دوم: جهان ممکنات</p>
 
-  <!-- ===== منوی همبرگری انتخاب درس ===== -->
   <div class="lesson-selector">
     <button class="lesson-menu-btn" id="lessonMenuBtn" onclick="toggleLessonMenu()">
       <span class="left-side">
@@ -253,15 +255,15 @@
     <div class="lesson-menu" id="lessonMenu">
       <button class="lesson-menu-item active" data-lesson="all" onclick="selectLesson('all')">
         <span class="checkmark">✓</span>
-        <span>همه دروس</span>
+        همه دروس
       </button>
       <button class="lesson-menu-item" data-lesson="1" onclick="selectLesson('1')">
         <span class="checkmark">✓</span>
-        <span>درس اول</span>
+        درس اول
       </button>
       <button class="lesson-menu-item" data-lesson="2" onclick="selectLesson('2')">
         <span class="checkmark">✓</span>
-        <span>درس دوم</span>
+        درس دوم
       </button>
     </div>
   </div>
@@ -286,7 +288,6 @@
   </div>
 </div>
 
-<!-- ===== صفحه آزمون ===== -->
 <div id="quizBox" style="display:none;">
   <div class="quiz-header">
     <h1 id="sectionTitle">آزمون</h1>
@@ -306,7 +307,6 @@
   <button class="btn" id="actionBtn" disabled>سؤال بعدی ←</button>
 </div>
 
-<!-- ===== صفحه نتیجه ===== -->
 <div id="resultBox" class="result">
   <h2>🎉 نتیجه آزمون</h2>
   <div class="score-circle" id="scoreCircle"><span id="finalScore">۰٪</span></div>
@@ -319,7 +319,6 @@
 
 </div>
 
-<!-- بارگذاری بانک سؤالات هر درس + منطق برنامه -->
 <script src="questions-lesson1.js"></script>
 <script src="questions-lesson2.js"></script>
 <script src="app.js"></script>
