@@ -21,7 +21,6 @@
   h1 { text-align:center; color:#4a4a8a; margin-bottom:10px; font-size:24px; }
   .subtitle { text-align:center; color:#888; font-size:14px; margin-bottom:25px; }
 
-  /* ===== ورودی نام دانش‌آموز ===== */
   .name-input {
     width: 100%;
     padding: 12px 16px;
@@ -43,7 +42,6 @@
     box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
   }
 
-  /* ===== منوی همبرگری انتخاب درس ===== */
   .lesson-selector {
     position: relative;
     margin-bottom: 20px;
@@ -65,35 +63,19 @@
     transition: all 0.2s;
     text-align: right;
   }
-  .lesson-menu-btn:hover {
-    background: #e8e8ff;
-    border-color: #667eea;
-  }
-  .lesson-menu-btn .left-side {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .lesson-menu-btn .hamburger-icon {
-    font-size: 20px;
-    color: #667eea;
-    line-height: 1;
-  }
+  .lesson-menu-btn:hover { background: #e8e8ff; border-color: #667eea; }
+  .lesson-menu-btn .left-side { display: flex; align-items: center; gap: 10px; }
+  .lesson-menu-btn .hamburger-icon { font-size: 20px; color: #667eea; line-height: 1; }
   .lesson-menu-btn .dropdown-arrow {
-    font-size: 11px;
-    color: #888;
-    transition: transform 0.25s ease;
+    font-size: 11px; color: #888; transition: transform 0.25s ease;
   }
-  .lesson-menu-btn.open .dropdown-arrow {
-    transform: rotate(180deg);
-  }
+  .lesson-menu-btn.open .dropdown-arrow { transform: rotate(180deg); }
 
   .lesson-menu {
     display: none;
     position: absolute;
     top: calc(100% + 8px);
-    right: 0;
-    left: 0;
+    right: 0; left: 0;
     background: #fff;
     border: 2px solid #d8d8f0;
     border-radius: 12px;
@@ -101,10 +83,7 @@
     z-index: 100;
     padding: 6px 0;
   }
-  .lesson-menu.open {
-    display: block;
-    animation: menuFadeIn 0.2s ease;
-  }
+  .lesson-menu.open { display: block; animation: menuFadeIn 0.2s ease; }
   @keyframes menuFadeIn {
     from { opacity: 0; transform: translateY(-5px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -126,14 +105,8 @@
     line-height: 20px;
     transition: background 0.15s;
   }
-  .lesson-menu-item:hover {
-    background: #f5f5ff;
-  }
-  .lesson-menu-item.active {
-    background: #e8e8ff;
-    color: #4a4a8a;
-    font-weight: bold;
-  }
+  .lesson-menu-item:hover { background: #f5f5ff; }
+  .lesson-menu-item.active { background: #e8e8ff; color: #4a4a8a; font-weight: bold; }
   .lesson-menu-item .checkmark {
     position: absolute;
     right: 14px;
@@ -145,9 +118,7 @@
     font-size: 16px;
     line-height: 1;
   }
-  .lesson-menu-item.active .checkmark {
-    opacity: 1;
-  }
+  .lesson-menu-item.active .checkmark { opacity: 1; }
 
   .sections { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
   .section-btn {
@@ -169,6 +140,32 @@
   .section-info { display:flex; flex-direction:column; gap:4px; }
   .section-info b { font-size:16px; }
   .section-info small { font-size:12px; opacity:0.75; }
+
+  /* ===== دکمه نتایج ذخیره شده ===== */
+  .history-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 15px;
+    background: linear-gradient(135deg, #20c997, #17a589);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    transition: all 0.25s;
+  }
+  .history-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(32, 201, 151, 0.4);
+  }
+  .history-btn .icon { font-size: 20px; }
+  .history-btn small { opacity: 0.9; font-weight: normal; font-size: 12px; }
 
   .quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
   .quiz-header h1 { font-size:18px; margin:0; text-align:right; }
@@ -227,14 +224,19 @@
   .btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
   .btn.secondary { background:#f0f0ff; color:#667eea; margin-top:10px; }
   .btn.secondary:hover { background:#e0e0ff; box-shadow:0 4px 12px rgba(102,126,234,0.2); }
-
-  /* ===== دکمه دانلود کارنامه ===== */
   .btn.download {
     background: linear-gradient(135deg, #28a745, #20c997);
     margin-top: 10px;
   }
   .btn.download:hover:not(:disabled) {
     box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+  }
+  .btn.danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    margin-top: 10px;
+  }
+  .btn.danger:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4);
   }
 
   .result { text-align:center; display:none; }
@@ -259,6 +261,90 @@
   .review-item:last-child { border-bottom:none; }
   .review-item.ok   { color:#155724; }
   .review-item.fail { color:#721c24; }
+
+  /* ===== تاریخچه نتایج ===== */
+  .history-list {
+    max-height: 500px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+  }
+  .history-item {
+    padding: 15px;
+    background: #f8f8ff;
+    border: 2px solid #e0e0f0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    text-align: right;
+    transition: all 0.2s;
+  }
+  .history-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102,126,234,0.15);
+  }
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .history-date { font-size: 12px; color: #888; }
+  .history-delete {
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+  .history-delete:hover { opacity: 1; }
+  .history-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #4a4a8a;
+    margin-bottom: 5px;
+  }
+  .history-meta {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+  }
+  .history-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .score-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .rating {
+    color: #667eea;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .history-duration {
+    font-size: 12px;
+    color: #888;
+  }
+  .empty-history {
+    text-align: center;
+    padding: 50px 20px;
+    color: #888;
+    font-size: 15px;
+    background: #f8f8ff;
+    border-radius: 12px;
+    margin-bottom: 15px;
+  }
+
   .error-box {
     padding:30px; text-align:center; background:#ffe0e0; color:#721c24;
     border-radius:12px; font-size:15px; line-height:2;
@@ -273,15 +359,14 @@
 <body>
 <div class="container">
 
+<!-- ===== منوی شروع ===== -->
 <div id="startBox">
   <h1>📚 آزمون فلسفه دوازدهم</h1>
   <p class="subtitle">درس اول: هستی و چیستی | درس دوم: جهان ممکنات</p>
 
-  <!-- ورودی نام دانش‌آموز -->
   <input type="text" class="name-input" id="studentNameInput"
          placeholder="نام و نام خانوادگی (اختیاری)" autocomplete="off">
 
-  <!-- منوی همبرگری انتخاب درس -->
   <div class="lesson-selector">
     <button class="lesson-menu-btn" id="lessonMenuBtn" onclick="toggleLessonMenu()">
       <span class="left-side">
@@ -324,8 +409,16 @@
       <div class="section-info"><b>همه سؤالات</b><small id="allCount">۰ سؤال</small></div>
     </button>
   </div>
+
+  <!-- دکمه نتایج ذخیره شده -->
+  <button class="history-btn" onclick="showHistory()">
+    <span class="icon">📊</span>
+    <span>نتایج ذخیره شده</span>
+    <small id="historyCount">۰ نتیجه</small>
+  </button>
 </div>
 
+<!-- ===== صفحه آزمون ===== -->
 <div id="quizBox" style="display:none;">
   <div class="quiz-header">
     <h1 id="sectionTitle">آزمون</h1>
@@ -345,6 +438,7 @@
   <button class="btn" id="actionBtn" disabled>سؤال بعدی ←</button>
 </div>
 
+<!-- ===== صفحه نتیجه ===== -->
 <div id="resultBox" class="result">
   <h2>🎉 نتیجه آزمون</h2>
   <div class="score-circle" id="scoreCircle"><span id="finalScore">۰٪</span></div>
@@ -355,6 +449,17 @@
   <button class="btn download" onclick="downloadReport()">📥 دانلود کارنامه (TXT)</button>
   <button class="btn" onclick="backToMenu()">🏠 منوی اصلی</button>
   <button class="btn secondary" onclick="restartQuiz()">🔄 آزمون مجدد</button>
+</div>
+
+<!-- ===== صفحه تاریخچه نتایج ===== -->
+<div id="historyBox" style="display:none;">
+  <div class="quiz-header">
+    <h1>📊 نتایج ذخیره شده</h1>
+    <button class="back-btn" onclick="backFromHistory()">✕</button>
+  </div>
+  <div class="history-list" id="historyList"></div>
+  <button class="btn danger" onclick="clearHistory()">🗑️ پاک کردن همه نتایج</button>
+  <button class="btn secondary" onclick="backFromHistory()">🏠 منوی اصلی</button>
 </div>
 
 </div>
