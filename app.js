@@ -50,6 +50,56 @@ const SECTION_NAMES = {
   all:  '📚 همه سؤالات'
 };
 
+const LESSON_LABELS = {
+  all: 'همه دروس',
+  '1': 'درس اول',
+  '2': 'درس دوم'
+};
+
+// ============================================================
+// منوی همبرگری انتخاب درس
+// ============================================================
+function toggleLessonMenu() {
+  const menu = document.getElementById('lessonMenu');
+  const btn  = document.getElementById('lessonMenuBtn');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function closeLessonMenu() {
+  document.getElementById('lessonMenu').classList.remove('open');
+  document.getElementById('lessonMenuBtn').classList.remove('open');
+}
+
+function selectLesson(lesson) {
+  currentLessonFilter = lesson;
+
+  // به‌روزرسانی علامت تیک
+  document.querySelectorAll('.lesson-menu-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.lesson === lesson);
+  });
+
+  // به‌روزرسانی برچسب دکمه
+  document.getElementById('currentLessonLabel').textContent =
+    LESSON_LABELS[lesson] || 'همه دروس';
+
+  closeLessonMenu();
+  updateCounts();
+}
+
+// بستن منو با کلیک بیرون از آن
+document.addEventListener('click', (e) => {
+  const selector = document.querySelector('.lesson-selector');
+  if (selector && !selector.contains(e.target)) {
+    closeLessonMenu();
+  }
+});
+
+// بستن منو با کلید Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLessonMenu();
+});
+
 // ============================================================
 // فیلتر سؤالات
 // ============================================================
@@ -63,13 +113,6 @@ function getFilteredQuestions(type) {
     list = list.filter(q => q.type === type);
   }
   return list;
-}
-
-function selectLesson(lesson, btn) {
-  currentLessonFilter = lesson;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  updateCounts();
 }
 
 function updateCounts() {
