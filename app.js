@@ -28,6 +28,7 @@ let score = 0;
 let answered = false;
 let userAnswers = [];
 let currentSection = 'all';
+let quizStartTime = null;
 
 const startBox     = document.getElementById('startBox');
 const quizBox      = document.getElementById('quizBox');
@@ -42,6 +43,7 @@ const lessonBadge  = document.getElementById('lessonBadge');
 const questionArea = document.getElementById('questionArea');
 const feedbackEl   = document.getElementById('feedback');
 const actionBtn    = document.getElementById('actionBtn');
+const nameInput    = document.getElementById('studentNameInput');
 
 const SECTION_NAMES = {
   fill: '📝 جای خالی',
@@ -74,12 +76,10 @@ function closeLessonMenu() {
 function selectLesson(lesson) {
   currentLessonFilter = lesson;
 
-  // به‌روزرسانی علامت تیک
   document.querySelectorAll('.lesson-menu-item').forEach(item => {
     item.classList.toggle('active', item.dataset.lesson === lesson);
   });
 
-  // به‌روزرسانی برچسب دکمه
   document.getElementById('currentLessonLabel').textContent =
     LESSON_LABELS[lesson] || 'همه دروس';
 
@@ -87,7 +87,6 @@ function selectLesson(lesson) {
   updateCounts();
 }
 
-// بستن منو با کلیک بیرون از آن
 document.addEventListener('click', (e) => {
   const selector = document.querySelector('.lesson-selector');
   if (selector && !selector.contains(e.target)) {
@@ -95,7 +94,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// بستن منو با کلید Escape
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLessonMenu();
 });
@@ -139,6 +137,7 @@ function startQuiz(type) {
   score = 0;
   answered = false;
   userAnswers = [];
+  quizStartTime = new Date();
 
   startBox.style.display = 'none';
   quizBox.style.display = 'block';
@@ -331,6 +330,12 @@ function showResult() {
   document.getElementById('correctCount').textContent = toPersianNum(score);
   document.getElementById('totalCount').textContent = toPersianNum(total);
 
+  // نمایش مدت زمان
+  const elapsedSeconds = quizStartTime
+    ? Math.round((new Date() - quizStartTime) / 1000)
+    : 0;
+  document.getElementById('elapsedTime').textContent = formatDuration(elapsedSeconds);
+
   document.getElementById('scoreCircle').style.setProperty('--deg', (percent * 3.6) + 'deg');
 
   const msg = document.getElementById('msg');
@@ -369,6 +374,97 @@ function showResult() {
 }
 
 // ============================================================
+// دانلود کارنامه (TXT)
+// ============================================================
+function downloadReport() {
+  const now = new Date();
+  const persianDate = now.toLocaleDateString('fa-IR');
+  const persianTime = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+  const total = currentQuestions.length;
+  const percent = Math.round((score / total) * 100);
+  const elapsedSeconds = quizStartTime
+    ? Math.round((new Date() - quizStartTime) / 1000)
+    : 0;
+
+  const studentName = (nameInput.value || '').trim() || 'دانش‌آموز';
+  const lessonName  = LESSON_LABELS[currentLessonFilter];
+  const sectionName = SECTION_NAMES[currentSection];
+
+  // ارزیابی کلی
+  let rating = '';
+  if (percent === 100)      rating = 'عالی — نمره کامل!';
+  else if (percent >= 80)   rating = 'خیلی خوب';
+  else if (percent >= 60)   rating = 'خوب';
+  else if (percent >= 40)   rating = 'نیاز به مطالعه بیشتر';
+  else                      rating = 'نیاز به مطالعه جدی';
+
+  const eqLine  = '════════════════════════════════════════════════════';
+  const subLine = '────────────────────────────────────────────────────';
+
+  let report = '';
+  report += eqLine + '\n';
+  report += '           کارنامه آزمون فلسفه دوازدهم\n';
+  report += eqLine + '\n\n';
+
+  report += `نام دانش‌آموز: ${studentName}\n`;
+  report += `تاریخ: ${persianDate}\n`;
+  report += `ساعت: ${persianTime}\n`;
+  report += `درس: ${lessonName}\n`;
+  report += `بخش: ${sectionName}\n`;
+  report += `مدت زمان آزمون: ${formatDuration(elapsedSeconds)}\n\n`;
+
+  report += subLine + '\n';
+  report += '                خلاصه نتایج\n';
+  report += subLine + '\n\n';
+
+  report += `تعداد کل سؤالات: ${toPersianNum(total)}\n`;
+  report += `پاسخ‌های صحیح: ${toPersianNum(score)}\n`;
+  report += `پاسخ‌های نادرست: ${toPersianNum(total - score)}\n`;
+  report += `درصد موفقیت: ${toPersianNum(percent)}٪\n`;
+  report += `ارزیابی کلی: ${rating}\n\n`;
+
+  report += eqLine + '\n';
+  report += '              جزئیات پاسخ‌ها\n';
+  report += eqLine + '\n\n';
+
+  userAnswers.forEach((ua, i) => {
+    const q = ua.question;
+    const questionText = q.question.replace(/\{\d+\}/g, '___');
+    report += `${toPersianNum(i + 1)}. ${questionText}\n`;
+
+    if (ua.type === 'fill') {
+      const corrects = q.blanks.map(b => b.answers[0]).join(' | ');
+      report += `   وضعیت: ${ua.correct ? '✅ صحیح' : '❌ نادرست'}\n`;
+      if (!ua.correct) {
+        report += `   پاسخ صحیح: ${corrects}\n`;
+      }
+    } else {
+      report += `   وضعیت: ${ua.correct ? '✅ صحیح' : '❌ نادرست'}\n`;
+      if (!ua.correct) {
+        report += `   پاسخ صحیح: ${q.options[q.answer]}\n`;
+      }
+    }
+    report += '\n';
+  });
+
+  report += eqLine + '\n';
+  report += `         پایان کارنامه — ${persianDate} - ${persianTime}\n`;
+  report += eqLine + '\n';
+
+  // ساخت فایل با UTF-8 BOM (برای نمایش صحیح در Notepad ویندوز)
+  const blob = new Blob(['\uFEFF' + report], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `کارنامه-فلسفه-${persianDate.replace(/\//g, '-')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
 // توابع کمکی
 // ============================================================
 function normalize(text) {
@@ -383,6 +479,20 @@ function normalize(text) {
 function toPersianNum(n) {
   const persian = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
   return String(n).split('').map(d => persian[+d] ?? d).join('');
+}
+
+function formatDuration(seconds) {
+  if (seconds < 60) return `${toPersianNum(seconds)} ثانیه`;
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (minutes < 60) {
+    return secs > 0
+      ? `${toPersianNum(minutes)} دقیقه و ${toPersianNum(secs)} ثانیه`
+      : `${toPersianNum(minutes)} دقیقه`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return `${toPersianNum(hours)} ساعت و ${toPersianNum(mins)} دقیقه`;
 }
 
 // راه‌اندازی اولیه
